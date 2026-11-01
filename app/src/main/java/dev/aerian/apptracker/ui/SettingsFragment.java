@@ -15,6 +15,7 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -23,6 +24,8 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
@@ -342,23 +345,78 @@ public class SettingsFragment extends Fragment {
             return;
         }
         long current = DisplayPrefs.getMinDuration(requireContext());
-        CharSequence[] labels = new CharSequence[DisplayPrefs.OPTIONS.length];
-        int checked = 0;
-        for (int i = 0; i < DisplayPrefs.OPTIONS.length; i++) {
+        int optionCount = DisplayPrefs.OPTIONS.length;
+        CharSequence[] labels = new CharSequence[optionCount + 1];
+        int checked = optionCount;
+        for (int i = 0; i < optionCount; i++) {
             labels[i] = DisplayPrefs.label(DisplayPrefs.OPTIONS[i]);
             if (DisplayPrefs.OPTIONS[i] == current) {
                 checked = i;
             }
         }
+        labels[optionCount] = getString(R.string.filter_custom);
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.settings_filter_title)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    DisplayPrefs.setMinDuration(requireContext(), DisplayPrefs.OPTIONS[which]);
-                    updateFilterUi();
                     dialog.dismiss();
+                    if (which == optionCount) {
+                        showCustomFilterDialog();
+                    } else {
+                        DisplayPrefs.setMinDuration(requireContext(), DisplayPrefs.OPTIONS[which]);
+                        updateFilterUi();
+                    }
                 })
                 .setNegativeButton(R.string.settings_cancel, null)
                 .show();
+    }
+
+    private void showCustomFilterDialog() {
+        if (!isAdded()) {
+            return;
+        }
+        View content = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_filter_input, null);
+        TextInputLayout inputLayout = content.findViewById(R.id.et_filter_seconds)
+                .getParent() instanceof TextInputLayout
+                ? (TextInputLayout) content.findViewById(R.id.et_filter_seconds).getParent()
+                : null;
+        TextInputEditText input = content.findViewById(R.id.et_filter_seconds);
+        long currentSeconds = Math.max(1L,
+                DisplayPrefs.getMinDuration(requireContext()) / 1_000L);
+        input.setText(String.valueOf(currentSeconds));
+        input.setSelection(input.getText().length());
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.filter_custom_title)
+                .setView(content)
+                .setPositiveButton(R.string.time_filter_apply, null)
+                .setNegativeButton(R.string.settings_cancel, null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    long seconds;
+                    try {
+                        seconds = Long.parseLong(input.getText().toString().trim());
+                    } catch (Exception e) {
+                        seconds = -1L;
+                    }
+                    if (seconds < 1L || seconds > 86_400L) {
+                        if (inputLayout != null) {
+                            inputLayout.setError(getString(R.string.filter_custom_invalid));
+                        } else {
+                            Toast.makeText(requireContext(), R.string.filter_custom_invalid,
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                        return;
+                    }
+                    if (inputLayout != null) {
+                        inputLayout.setError(null);
+                    }
+                    DisplayPrefs.setMinDuration(requireContext(), seconds * 1_000L);
+                    updateFilterUi();
+                    dialog.dismiss();
+                }));
+        dialog.show();
     }
 
     private void updateLastSync() {

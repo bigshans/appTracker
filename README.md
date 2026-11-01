@@ -79,7 +79,7 @@ UsageStatsManager.queryEvents(...)
   - 区间内应用排行和占比
 - **显示过滤**
   - 默认隐藏短于 5 秒的时段/应用排行
-  - 可选：不隐藏、5 秒、10 秒、30 秒、1 分钟、3 分钟
+  - 可选：不隐藏、5 秒、10 秒、30 秒、1 分钟、3 分钟，或手动输入任意秒数
   - 只影响显示，原始数据仍保留
 - **应用黑名单**
   - 支持搜索应用名/包名
@@ -145,8 +145,8 @@ keystore.properties
 当前正式版：
 
 ```text
-versionCode: 21
-versionName: 2.6.0
+versionCode: 22
+versionName: 2.6.1
 minSdk: 26
 targetSdk: 36
 ```

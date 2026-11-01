@@ -155,6 +155,10 @@
     <string name="settings_filter_desc">时间表和排行中隐藏短于该值的记录，原始数据仍保留</string>
     <string name="settings_filter_current">当前：%1$s</string>
     <string name="settings_filter_apply">过滤：%1$s</string>
+    <string name="filter_custom">自定义…</string>
+    <string name="filter_custom_title">自定义过滤阈值</string>
+    <string name="filter_custom_seconds_hint">秒数</string>
+    <string name="filter_custom_invalid">请输入 1 – 86400 之间的秒数</string>
     <string name="filter_note">已隐藏 &lt; %1$s</string>
     <string name="usage_percent_range">占区间 %1$d%%</string>
 

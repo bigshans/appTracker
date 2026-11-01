@@ -82,10 +82,16 @@ public final class DisplayPrefs {
         if (millis <= 0) {
             return "不隐藏";
         }
-        if (millis < 60_000L) {
-            return (millis / 1_000L) + " 秒";
+        long seconds = Math.max(1L, millis / 1_000L);
+        if (seconds < 60L) {
+            return seconds + " 秒";
         }
-        return (millis / 60_000L) + " 分钟";
+        long minutes = seconds / 60L;
+        long rest = seconds % 60L;
+        if (rest == 0L) {
+            return minutes + " 分钟";
+        }
+        return minutes + " 分 " + rest + " 秒";
     }
 
     private static SharedPreferences prefs(Context context) {
